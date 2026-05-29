@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>AI 工具英语</title>
+
+<!-- PWA Meta (iOS Safari / Android Chrome "添加到主屏幕") -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI英语">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1117">
+<meta name="description" content="从零基础到看懂所有AI工具英文界面，每日5分钟闪卡学习">
+
+<!-- App Icon -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🤖</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f1117'/><text y='75' font-size='60' text-anchor='middle' x='50'>🤖</text></svg>">
+
+<link rel="manifest" href="manifest.json">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f1117; --surface: #1a1d27; --border: #2a2d3a;
+    --text: #e4e6f0; --text2: #9ca0b0; --accent: #6c8cff;
+    --green: #4ade80; --red: #f87171; --orange: #fb923c;
+    --purple: #a78bfa; --radius: 12px;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    display: flex; justify-content: center; padding: 16px;
+  }
+  .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* Header */
+  .header { text-align: center; padding: 12px 0; }
+  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  .header .sub { color: var(--text2); font-size: 13px; margin-top: 4px; }
+  .streak-bar {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin-top: 10px; font-size: 14px; color: var(--orange);
+  }
+  .streak-bar .flame { font-size: 20px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; background: var(--surface); border-radius: var(--radius); padding: 4px; }
+  .tab {
+    flex: 1; text-align: center; padding: 10px 6px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text2);
+    transition: all 0.2s; border: none; background: none;
+  }
+  .tab.active { background: var(--border); color: var(--text); }
+
+  /* Cards */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+    min-height: 200px; justify-content: center; cursor: pointer;
+    user-select: none; transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .card:hover { box-shadow: 0 0 0 1px var(--accent); }
+  .card.flipped { transform: rotateY(0deg); }
+  .card .word { font-size: 32px; font-weight: 700; letter-spacing: 0.5px; }
+  .card .hint { font-size: 13px; color: var(--text2); }
+  .card .meaning { font-size: 22px; font-weight: 600; color: var(--green); }
+  .card .example { font-size: 13px; color: var(--text2); margin-top: 8px; text-align: center; line-height: 1.5; }
+  .card .tap-hint { font-size: 12px; color: var(--text2); opacity: 0.6; }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 10px; }
+  .btn {
+    flex: 1; padding: 12px 16px; border-radius: var(--radius); border: none;
+    font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--accent); }
+  .btn-success { background: var(--green); color: #000; }
+  .btn-danger { background: var(--red); color: #fff; }
+
+  /* Quiz */
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .quiz-opt {
+    width: 100%; padding: 14px 16px; text-align: left; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 15px; cursor: pointer; transition: all 0.2s; font-family: inherit;
+  }
+  .quiz-opt:hover { border-color: var(--accent); background: #1e2130; }
+  .quiz-opt.correct { border-color: var(--green); background: #0d2818; color: var(--green); }
+  .quiz-opt.wrong { border-color: var(--red); background: #280d0d; color: var(--red); }
+
+  /* Progress */
+  .progress-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stat-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 10px; text-align: center;
+  }
+  .stat-box .num { font-size: 24px; font-weight: 700; }
+  .stat-box .label { font-size: 11px; color: var(--text2); margin-top: 4px; }
+
+  .day-list { display: flex; flex-direction: column; gap: 8px; }
+  .day-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .day-item:hover { border-color: var(--accent); }
+  .day-item.done { border-color: var(--green); opacity: 0.7; }
+  .day-item .day-num { font-weight: 700; font-size: 15px; }
+  .day-item .day-topic { font-size: 13px; color: var(--text2); }
+  .day-item .check { color: var(--green); font-size: 18px; }
+
+  .msg { text-align: center; color: var(--text2); font-size: 14px; padding: 20px; }
+
+  /* Speaker / 点读 */
+  .speaker {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--accent); font-size: 18px; cursor: pointer;
+    transition: all 0.2s; flex-shrink: 0;
+  }
+  .speaker:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .speaker.speaking {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+    animation: pulse 0.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  .word-row {
+    display: flex; align-items: center; gap: 10px; justify-content: center;
+  }
+  .word-row-mini {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .speaker-sm {
+    width: 26px; height: 26px; font-size: 13px;
+  }
+
+  /* Responsive */
+  @media (max-width: 380px) {
+    .progress-grid { grid-template-columns: repeat(2, 1fr); }
+    .card .word { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>🤖 AI 工具英语</h1>
+    <div class="sub">从零基础到看懂所有 AI 界面</div>
+    <div class="streak-bar">
+      <span class="flame">🔥</span> 连续学习 <strong id="streak-count">0</strong> 天
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="learn">📖 今日学习</button>
+    <button class="tab" data-tab="flash">🃏 闪卡复习</button>
+    <button class="tab" data-tab="quiz">🎯 测验</button>
+    <button class="tab" data-tab="progress">📊 进度</button>
+  </div>
+
+  <div id="view-learn"></div>
+  <div id="view-flash" style="display:none"></div>
+  <div id="view-quiz" style="display:none"></div>
+  <div id="view-progress" style="display:none"></div>
+</div>
+
+<script>
+// ========== DATA ==========
+const VOCAB = [
+  // Day 1: 按钮和操作词
+  { en:"Submit", zh:"提交/发送", cat:"按钮操作", day:1, ex:"点击 Submit 发送你的问题" },
+  { en:"Send", zh:"发送", cat:"按钮操作", day:1, ex:"输入后点 Send 即可" },
+  { en:"Generate", zh:"生成", cat:"按钮操作", day:1, ex:"点 Generate 让 AI 生成内容" },
+  { en:"Upload", zh:"上传", cat:"按钮操作", day:1, ex:"Upload 你的图片到这里" },
+  { en:"Download", zh:"下载", cat:"按钮操作", day:1, ex:"Download 生成好的文件" },
+  { en:"Copy", zh:"复制", cat:"按钮操作", day:1, ex:"点 Copy 复制这段文字" },
+  { en:"Save", zh:"保存", cat:"按钮操作", day:1, ex:"Save 你的对话记录" },
+  { en:"Delete", zh:"删除", cat:"按钮操作", day:1, ex:"Delete 不需要的内容" },
+  { en:"Cancel", zh:"取消", cat:"按钮操作", day:1, ex:"点 Cancel 取消当前操作" },
+  { en:"Confirm", zh:"确认", cat:"按钮操作", day:1, ex:"Confirm 确认删除" },
+  { en:"Retry", zh:"重试", cat:"按钮操作", day:1, ex:"出错后点 Retry 重试" },
+  { en:"Refresh", zh:"刷新", cat:"按钮操作", day:1, ex:"页面卡了就 Refresh" },
+  { en:"Search", zh:"搜索", cat:"按钮操作", day:1, ex:"在 Search 框里输入关键词" },
+  { en:"Settings", zh:"设置", cat:"按钮操作", day:1, ex:"去 Settings 改你的偏好" },
+  { en:"Share", zh:"分享", cat:"按钮操作", day:1, ex:"点 Share 把这个对话分享出去" },
+
+  // Day 2: 按钮和操作词（续）
+  { en:"Export", zh:"导出", cat:"按钮操作", day:2, ex:"Export 你的数据到本地" },
+  { en:"Import", zh:"导入", cat:"按钮操作", day:2, ex:"Import 本地文件进来" },
+  { en:"Preview", zh:"预览", cat:"按钮操作", day:2, ex:"发布前先 Preview 看一下效果" },
+  { en:"Clear", zh:"清空", cat:"按钮操作", day:2, ex:"Clear 清空聊天记录" },
+  { en:"Paste", zh:"粘贴", cat:"按钮操作", day:2, ex:"把文字 Paste 到输入框里" },
+
+  // Day 3: 界面区域词
+  { en:"Prompt", zh:"提示词", cat:"界面区域", day:3, ex:"你输入给 AI 的文字就是 Prompt" },
+  { en:"Output", zh:"输出", cat:"界面区域", day:3, ex:"AI 返回给你的就是 Output" },
+  { en:"Response", zh:"回复", cat:"界面区域", day:3, ex:"等待 AI 的 Response" },
+  { en:"Chat", zh:"聊天", cat:"界面区域", day:3, ex:"你正在 Chat 界面里对话" },
+  { en:"History", zh:"历史记录", cat:"界面区域", day:3, ex:"去 History 找之前的对话" },
+  { en:"Thread", zh:"对话线程", cat:"界面区域", day:3, ex:"新建一个 Thread 开始新话题" },
+  { en:"New Chat", zh:"新对话", cat:"界面区域", day:3, ex:"点 New Chat 开启新对话" },
+  { en:"Input", zh:"输入", cat:"界面区域", day:3, ex:"在 Input 框里打字" },
+  { en:"Conversation", zh:"对话", cat:"界面区域", day:3, ex:"你和 AI 的一次 Conversation" },
+  { en:"Model", zh:"模型", cat:"界面区域", day:3, ex:"切换到更聪明的 Model" },
+
+  // Day 4: 界面区域词（续）
+  { en:"Token", zh:"Token", cat:"界面区域", day:4, ex:"AI 用 Token 来计算文本长度" },
+  { en:"Context", zh:"上下文", cat:"界面区域", day:4, ex:"Context 越长 AI 记住的越多" },
+  { en:"Limit", zh:"限制/上限", cat:"界面区域", day:4, ex:"你的使用 Limit 到了" },
+  { en:"Quota", zh:"配额", cat:"界面区域", day:4, ex:"今天的 Quota 用完了" },
+
+  // Day 5: 提示词常用动词
+  { en:"Explain", zh:"解释", cat:"提示词动词", day:5, ex:"Explain this code to me" },
+  { en:"Summarize", zh:"总结", cat:"提示词动词", day:5, ex:"Summarize this article" },
+  { en:"Translate", zh:"翻译", cat:"提示词动词", day:5, ex:"Translate this to Chinese" },
+  { en:"Rewrite", zh:"改写", cat:"提示词动词", day:5, ex:"Rewrite this paragraph" },
+  { en:"Analyze", zh:"分析", cat:"提示词动词", day:5, ex:"Analyze this data for me" },
+  { en:"Compare", zh:"比较", cat:"提示词动词", day:5, ex:"Compare these two options" },
+  { en:"List", zh:"列出", cat:"提示词动词", day:5, ex:"List the key steps" },
+  { en:"Describe", zh:"描述", cat:"提示词动词", day:5, ex:"Describe what you see" },
+  { en:"Create", zh:"创建", cat:"提示词动词", day:5, ex:"Create a study plan" },
+  { en:"Fix", zh:"修复", cat:"提示词动词", day:5, ex:"Fix this bug please" },
+
+  // Day 6: 提示词常用动词（续）
+  { en:"Improve", zh:"改进", cat:"提示词动词", day:6, ex:"Improve this writing" },
+  { en:"Check", zh:"检查", cat:"提示词动词", day:6, ex:"Check this for errors" },
+  { en:"Find", zh:"找到", cat:"提示词动词", day:6, ex:"Find the root cause" },
+  { en:"Convert", zh:"转换", cat:"提示词动词", day:6, ex:"Convert this to JSON" },
+  { en:"Extract", zh:"提取", cat:"提示词动词", day:6, ex:"Extract key information" },
+
+  // Day 7: 报错/状态词
+  { en:"Error", zh:"错误", cat:"报错状态", day:7, ex:"出错了，看具体描述" },
+  { en:"Something went wrong", zh:"出了点问题", cat:"报错状态", day:7, ex:"Something went wrong. Please retry." },
+  { en:"Network error", zh:"网络错误", cat:"报错状态", day:7, ex:"Network error. Check your connection." },
+  { en:"Rate limit exceeded", zh:"超出频率限制", cat:"报错状态", day:7, ex:"Rate limit exceeded. Wait a moment." },
+  { en:"Invalid input", zh:"输入无效", cat:"报错状态", day:7, ex:"Invalid input. Check your format." },
+  { en:"File too large", zh:"文件太大", cat:"报错状态", day:7, ex:"File too large. Please compress it." },
+  { en:"Unsupported format", zh:"不支持的格式", cat:"报错状态", day:7, ex:"换一种文件格式" },
+  { en:"Connection lost", zh:"连接断开", cat:"报错状态", day:7, ex:"连接断了，刷新页面" },
+  { en:"Permission denied", zh:"权限不足", cat:"报错状态", day:7, ex:"Permission denied. Check account." },
+  { en:"Loading...", zh:"加载中...", cat:"报错状态", day:7, ex:"耐心等一下" },
+  { en:"Processing...", zh:"处理中...", cat:"报错状态", day:7, ex:"AI 正在处理你的请求" },
+  { en:"No results found", zh:"没找到结果", cat:"报错状态", day:7, ex:"No results found. Try another search." },
+  { en:"Please try again later", zh:"请稍后再试", cat:"报错状态", day:7, ex:"等几分钟再试" },
+  { en:"Upgrade to Pro", zh:"升级到 Pro 版", cat:"报错状态", day:7, ex:"要付费了" },
+  { en:"Try again", zh:"再试一次", cat:"报错状态", day:7, ex:"点 Try again 重试" },
+];
+
+const TOTAL_DAYS = 7;
+
+// ========== STATE ==========
+function loadState() {
+  const raw = localStorage.getItem('ai-english-state');
+  if (raw) {
+    try { return JSON.parse(raw); } catch(e) {}
+  }
+  return {
+    learned: {},       // { "Submit": true }
+    quizCorrect: {},   // { "Submit": 3 }
+    quizWrong: {},     // { "Submit": 1 }
+    streak: { count:0, lastDate:null },
+    currentDay: 1,
+  };
+}
+
+function saveState(s) {
+  localStorage.setItem('ai-english-state', JSON.stringify(s));
+}
+
+let state = loadState();
+
+function updateStreak() {
+  const today = new Date().toISOString().split('T')[0];
+  if (state.streak.lastDate === today) return;
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  if (state.streak.lastDate === yesterday) {
+    state.streak.count++;
+  } else if (state.streak.lastDate !== today) {
+    state.streak.count = 1;
+  }
+  state.streak.lastDate = today;
+  saveState(state);
+}
+
+// ========== VIEWS ==========
+const views = {
+  learn: document.getElementById('view-learn'),
+  flash: document.getElementById('view-flash'),
+  quiz: document.getElementById('view-quiz'),
+  progress: document.getElementById('view-progress'),
+};
+
+function switchTab(tab) {
+  Object.keys(views).forEach(k => { views[k].style.display = 'none'; });
+  views[tab].style.display = 'flex';
+  views[tab].style.flexDirection = 'column';
+  views[tab].style.gap = '16px';
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  if (tab === 'learn') renderLearn();
+  if (tab === 'flash') renderFlash();
+  if (tab === 'quiz') renderQuiz();
+  if (tab === 'progress') renderProgress();
+}
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => switchTab(t.dataset.tab));
+});
+
+// ========== LEARN VIEW ==========
+function renderLearn() {
+  updateStreak();
+  document.getElementById('streak-count').textContent = state.streak.count;
+
+  const dayWords = VOCAB.filter(w => w.day === state.currentDay);
+  const totalDaysLearned = new Set(VOCAB.filter(w => state.learned[w.en]).map(w => w.day)).size;
+
+  let html = '';
+  html += `<div class="progress-grid">
+    <div class="stat-box"><div class="num">${state.streak.count}</div><div class="label">🔥 连续天数</div></div>
+    <div class="stat-box"><div class="num">${Object.keys(state.learned).length}</div><div class="label">📝 已学单词</div></div>
+    <div class="stat-box"><div class="num">${state.currentDay}/7</div><div class="label">📅 当前天数</div></div>
+    <div class="stat-box"><div class="num">${totalDaysLearned}</div><div class="label">✅ 完成天数</div></div>
+  </div>`;
+
+  html += `<div style="display:flex;align-items:center;justify-content:space-between;">
+    <span style="font-weight:700;font-size:16px;">Day ${state.currentDay} — ${getDayTopic(state.currentDay)}</span>
+    <span style="font-size:13px;color:var(--text2);">${dayWords.length} 个单词</span>
+  </div>`;
+
+  // Day selector
+  html += `<div class="day-list">`;
+  for (let d = 1; d <= TOTAL_DAYS; d++) {
+    const words = VOCAB.filter(w => w.day === d);
+    const learned = words.filter(w => state.learned[w.en]).length;
+    const done = learned === words.length && words.length > 0;
+    html += `<div class="day-item ${done ? 'done' : ''}" onclick="selectDay(${d})">
+      <div>
+        <div class="day-num">Day ${d} · ${getDayTopic(d)}</div>
+        <div class="day-topic">${words.length} 词 · 已学 ${learned}/${words.length}</div>
+      </div>
+      <span class="check">${done ? '✅' : '→'}</span>
+    </div>`;
+  }
+  html += `</div>`;
+
+  views.learn.innerHTML = html;
+}
+
+function getDayTopic(d) {
+  const topics = {1:'按钮操作上',2:'按钮操作下',3:'界面区域上',4:'界面区域下',5:'提示词动词上',6:'提示词动词下',7:'报错与状态'};
+  return topics[d] || '';
+}
+
+function selectDay(day) {
+  state.currentDay = day;
+  saveState(state);
+  renderLearn();
+  switchTab('flash');
+}
+
+// ========== FLASH CARD VIEW ==========
+let flashWords = [];
+let flashIndex = 0;
+let flashFlipped = false;
+
+function renderFlash() {
+  const dayWords = VOCAB.filter(w => w.day === state.currentDay);
+  // Sort: unlearned first
+  flashWords = [...dayWords].sort((a,b) => (state.learned[a.en]?1:0) - (state.learned[b.en]?1:0));
+  flashIndex = 0;
+  flashFlipped = false;
+  renderFlashCard();
+}
+
+function renderFlashCard() {
+  if (flashIndex >= flashWords.length) {
+    views.flash.innerHTML = `
+      <div class="card" style="cursor:default;">
+        <div style="font-size:40px;">🎉</div>
+        <div style="font-weight:700;font-size:18px;">Day ${state.currentDay} 全部完成！</div>
+        <div style="font-size:14px;color:var(--text2);">已学 ${flashWords.length} 个单词</div>
+        <button class="btn btn-primary" onclick="switchTab('quiz')" style="width:100%;">去测验 →</button>
+        <button class="btn btn-outline" onclick="selectDay(state.currentDay>=7?1:state.currentDay+1);switchTab('learn')" style="width:100%;">进入下一天</button>
+      </div>`;
+    return;
+  }
+  const w = flashWords[flashIndex];
+  const learned = !!state.learned[w.en];
+  views.flash.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-weight:700;">闪卡 ${flashIndex+1}/${flashWords.length}</span>
+      <span style="font-size:12px;color:var(--text2);">${w.cat} · Day ${w.day}</span>
+    </div>
+    <div class="card" id="flash-card" onclick="flipCard()">
+      <div class="word-row" id="flash-front">
+        <span class="word">${w.en}</span>
+        <button class="speaker" onclick="event.stopPropagation();speakWord('${w.en.replace(/'/g, "\\'")}', this)" title="点读发音">🔊</button>
+      </div>
+      <div class="hint" id="flash-hint">点击翻转查看意思</div>
+      <div id="flash-back" style="display:none;flex-direction:column;align-items:center;gap:12px;">
+        <div class="meaning">${w.zh}</div>
+        <div class="example">${w.ex}</div>
+        <button class="speaker" onclick="event.stopPropagation();speakWord('${w.en.replace(/'/g, "\\'")}', this)" title="再听一遍">🔊 再听一遍</button>
+      </div>
+      <div class="tap-hint" id="flash-tap" style="display:none;">再点一次翻回</div>
+      ${learned ? '<div style="font-size:12px;color:var(--green);margin-top:4px;">✅ 已掌握</div>' : ''}
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="prevCard()">← 上一张</button>
+      <button class="btn btn-success" id="btn-got" onclick="markGot()" style="${learned?'opacity:0.5':''}">
+        ${learned ? '✅ 已会' : '👍 我会了'}
+      </button>
+      <button class="btn btn-danger" id="btn-not" onclick="markNot()" style="${!learned?'opacity:0.5':''}">
+        ${!learned ? '还不会' : '👎 忘了'}
+      </button>
+      <button class="btn btn-outline" onclick="nextCard()">下一张 →</button>
+    </div>`;
+}
+
+function flipCard() {
+  flashFlipped = !flashFlipped;
+  document.getElementById('flash-front').style.display = flashFlipped ? 'none' : 'flex';
+  document.getElementById('flash-hint').style.display = flashFlipped ? 'none' : 'block';
+  document.getElementById('flash-back').style.display = flashFlipped ? 'flex' : 'none';
+  document.getElementById('flash-tap').style.display = flashFlipped ? 'block' : 'none';
+}
+
+function nextCard() { flashIndex++; flashFlipped = false; renderFlashCard(); }
+function prevCard() { if (flashIndex > 0) { flashIndex--; flashFlipped = false; renderFlashCard(); } }
+function markGot() {
+  const w = flashWords[flashIndex];
+  state.learned[w.en] = true;
+  saveState(state);
+  updateStreak();
+  flashIndex++; flashFlipped = false; renderFlashCard();
+}
+function markNot() {
+  const w = flashWords[flashIndex];
+  state.learned[w.en] = false;
+  saveState(state);
+}
+
+// ========== QUIZ VIEW ==========
+let quizWords = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizTotal = 0;
+let quizAnswered = false;
+
+function renderQuiz() {
+  // Pick 10 words from learned or all, prioritize weak ones
+  const learned = VOCAB.filter(w => state.learned[w.en]);
+  const unlearned = VOCAB.filter(w => !state.learned[w.en]);
+  // Mix: some learned, some unlearned, shuffle
+  const pool = [...learned, ...unlearned.slice(0, Math.max(0, 10 - learned.length))];
+  shuffle(pool);
+  quizWords = pool.slice(0, Math.min(10, pool.length));
+  quizIndex = 0;
+  quizScore = 0;
+  quizTotal = quizWords.length;
+  quizAnswered = false;
+  if (quizWords.length === 0) {
+    views.quiz.innerHTML = `<div class="msg">先去学几个单词再来测验吧 😊</div>`;
+    return;
+  }
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  if (quizIndex >= quizWords.length) {
+    const pct = Math.round(quizScore / quizTotal * 100);
+    const emoji = pct >= 80 ? '🏆' : pct >= 60 ? '👍' : '💪';
+    views.quiz.innerHTML = `
+      <div class="card" style="cursor:default;">
+        <div style="font-size:48px;">${emoji}</div>
+        <div style="font-weight:700;font-size:20px;">测验完成！</div>
+        <div style="font-size:28px;font-weight:700;color:var(--accent);">${quizScore}/${quizTotal}</div>
+        <div style="font-size:14px;color:var(--text2);">正确率 ${pct}%</div>
+      </div>
+      <button class="btn btn-primary" onclick="renderQuiz()" style="width:100%;">再来一轮 →</button>
+      <button class="btn btn-outline" onclick="switchTab('flash')" style="width:100%;">去复习弱项</button>`;
+    return;
+  }
+  quizAnswered = false;
+  const w = quizWords[quizIndex];
+  // Generate 3 wrong options
+  const wrongs = VOCAB.filter(o => o.en !== w.en).sort(() => Math.random()-0.5).slice(0,3);
+  const opts = [...wrongs.map(o => o.zh), w.zh];
+  shuffle(opts);
+
+  views.quiz.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-weight:700;">测验 ${quizIndex+1}/${quizTotal}</span>
+      <span style="color:var(--green);">✅ ${quizScore}</span>
+    </div>
+    <div class="card" style="cursor:default;">
+      <div style="font-size:12px;color:var(--text2);">${w.cat}</div>
+      <div class="word-row">
+        <span class="word" style="font-size:28px;">${w.en}</span>
+        <button class="speaker" onclick="event.stopPropagation();speakWord('${w.en.replace(/'/g, "\\'")}', this)" title="点读发音">🔊</button>
+      </div>
+      <div style="font-size:13px;color:var(--text2);margin-top:8px;">选择正确的中文意思</div>
+    </div>
+    <div class="quiz-options">
+      ${opts.map(o => `<button class="quiz-opt" data-opt="${o}" onclick="answerQuiz('${o}','${w.zh}')">${o}</button>`).join('')}
+    </div>`;
+}
+
+function answerQuiz(picked, correct) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const btns = document.querySelectorAll('.quiz-opt');
+  btns.forEach(b => {
+    b.style.pointerEvents = 'none';
+    if (b.dataset.opt === correct) b.classList.add('correct');
+    if (b.dataset.opt === picked && picked !== correct) b.classList.add('wrong');
+  });
+  if (picked === correct) {
+    quizScore++;
+    const w = quizWords[quizIndex];
+    state.quizCorrect[w.en] = (state.quizCorrect[w.en] || 0) + 1;
+  } else {
+    const w = quizWords[quizIndex];
+    state.quizWrong[w.en] = (state.quizWrong[w.en] || 0) + 1;
+  }
+  saveState(state);
+  setTimeout(() => { quizIndex++; renderQuizQuestion(); }, 1200);
+}
+
+// ========== PROGRESS VIEW ==========
+function renderProgress() {
+  const totalLearned = Object.values(state.learned).filter(Boolean).length;
+  const totalQuiz = Object.values(state.quizCorrect).reduce((a,b)=>a+b,0) + Object.values(state.quizWrong).reduce((a,b)=>a+b,0);
+  const totalCorr = Object.values(state.quizCorrect).reduce((a,b)=>a+b,0);
+  const pct = totalQuiz > 0 ? Math.round(totalCorr / totalQuiz * 100) : 0;
+
+  // Find weakest words
+  const weakWords = VOCAB.filter(w => (state.quizWrong[w.en] || 0) > 0)
+    .sort((a,b) => (state.quizWrong[b.en]||0) - (state.quizWrong[a.en]||0))
+    .slice(0, 10);
+
+  // Days completion
+  let daysHtml = '';
+  for (let d = 1; d <= TOTAL_DAYS; d++) {
+    const words = VOCAB.filter(w => w.day === d);
+    const learned = words.filter(w => state.learned[w.en]).length;
+    const pctD = Math.round(learned / words.length * 100);
+    daysHtml += `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+      <span style="font-weight:600;width:80px;">Day ${d}</span>
+      <span style="font-size:13px;color:var(--text2);flex:1;">${getDayTopic(d)}</span>
+      <span style="font-size:13px;">${learned}/${words.length}</span>
+      <div style="width:60px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
+        <div style="width:${pctD}%;height:100%;background:var(--green);border-radius:3px;"></div>
+      </div>
+    </div>`;
+  }
+
+  views.progress.innerHTML = `
+    <div class="progress-grid">
+      <div class="stat-box"><div class="num">${state.streak.count}</div><div class="label">🔥 连续天数</div></div>
+      <div class="stat-box"><div class="num">${totalLearned}</div><div class="label">📝 已掌握</div></div>
+      <div class="stat-box"><div class="num">${totalQuiz}</div><div class="label">📋 测验次数</div></div>
+      <div class="stat-box"><div class="num">${pct}%</div><div class="label">🎯 正确率</div></div>
+    </div>
+    <div style="font-weight:700;">📅 各天完成情况</div>
+    ${daysHtml}
+    ${weakWords.length > 0 ? `
+      <div style="font-weight:700;margin-top:8px;">🎯 需要复习的单词</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${weakWords.map(w => `
+          <div style="background:var(--surface);border:1px solid var(--orange);border-radius:8px;padding:8px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">
+            <strong>${w.en}</strong>
+            <button class="speaker speaker-sm" onclick="speakWord('${w.en.replace(/'/g, "\\'")}', this)" title="点读发音">🔊</button>
+            <span>→ ${w.zh}</span>
+            <span style="color:var(--red);">(错${state.quizWrong[w.en]}次)</span>
+          </div>`).join('')}
+      </div>` : '<div class="msg" style="padding:10px;">还没有错题，继续加油！🎉</div>'}
+    <button class="btn btn-danger" onclick="resetProgress()" style="width:100%;margin-top:8px;">🔄 重置所有进度</button>`;
+}
+
+function resetProgress() {
+  if (confirm('确定要重置所有学习进度吗？这个操作不能撤销。')) {
+    state = { learned:{}, quizCorrect:{}, quizWrong:{}, streak:{count:0,lastDate:null}, currentDay:1 };
+    saveState(state);
+    renderProgress();
+  }
+}
+
+// ========== SPEAK / 点读 ==========
+let currentSpeakerBtn = null;
+let voicesLoaded = false;
+let cachedVoices = [];
+
+// Preload voices — must be triggered by user gesture on some mobile browsers
+function loadVoices() {
+  const v = window.speechSynthesis.getVoices();
+  if (v && v.length > 0) {
+    cachedVoices = v;
+    voicesLoaded = true;
+  }
+}
+loadVoices();
+window.speechSynthesis.onvoiceschanged = () => {
+  cachedVoices = window.speechSynthesis.getVoices();
+  voicesLoaded = true;
+};
+
+function speakWord(text, btnEl) {
+  // iOS: must cancel first, then speak in the SAME synchronous event handler
+  window.speechSynthesis.cancel();
+
+  // If clicking the same button that's already speaking, just stop
+  if (currentSpeakerBtn === btnEl) {
+    if (btnEl) btnEl.classList.remove('speaking');
+    currentSpeakerBtn = null;
+    return;
+  }
+
+  // Update button states
+  if (currentSpeakerBtn) currentSpeakerBtn.classList.remove('speaking');
+  currentSpeakerBtn = btnEl;
+  if (btnEl) btnEl.classList.add('speaking');
+
+  // Workaround: on some browsers, pause+resume kickstarts the audio context
+  window.speechSynthesis.pause();
+  window.speechSynthesis.resume();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-US';
+  utterance.rate = 0.85;
+  utterance.volume = 1.0;
+
+  // Pick a good English voice (relaxed fallback for mobile)
+  const voices = voicesLoaded ? cachedVoices : window.speechSynthesis.getVoices();
+  const enVoice = voices.find(v => v.lang.startsWith('en-US') && v.localService)
+    || voices.find(v => v.lang.startsWith('en-US'))
+    || voices.find(v => v.lang.startsWith('en-GB'))
+    || voices.find(v => v.lang.startsWith('en'));
+  if (enVoice) utterance.voice = enVoice;
+
+  let hasEnded = false;
+  const cleanup = () => {
+    if (hasEnded) return;
+    hasEnded = true;
+    if (btnEl) btnEl.classList.remove('speaking');
+    if (currentSpeakerBtn === btnEl) currentSpeakerBtn = null;
+  };
+
+  utterance.onend = cleanup;
+  utterance.onerror = (e) => {
+    // "interrupted" is normal when we cancel; ignore it
+    if (e.error === 'interrupted' || e.error === 'canceled') {
+      cleanup();
+      return;
+    }
+    // On real error, retry once without voice selection (some voices fail on mobile)
+    if (!utterance._retried) {
+      const retry = new SpeechSynthesisUtterance(text);
+      retry.lang = 'en-US';
+      retry.rate = 0.85;
+      retry.volume = 1.0;
+      retry._retried = true;
+      retry.onend = cleanup;
+      retry.onerror = cleanup;
+      window.speechSynthesis.speak(retry);
+    } else {
+      cleanup();
+      alert('朗读失败，请检查：\n1. 手机是否处于静音模式\n2. 媒体音量是否打开\n3. 尝试刷新页面后再试');
+    }
+  };
+
+  // iOS critical: speak immediately without any setTimeout
+  window.speechSynthesis.speak(utterance);
+
+  // Chrome on Android sometimes loses the utterance if we don't keep it alive
+  // Force a resume in case the browser paused it
+  setTimeout(() => {
+    if (!hasEnded && window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
+  }, 100);
+}
+
+// ========== UTILS ==========
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+// ========== INIT ==========
+renderLearn();
+
+// Register Service Worker for PWA offline support
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "AI 工具英语 - 每日学习",
+  "short_name": "AI英语",
+  "description": "从零基础到看懂所有AI工具英文界面",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230f1117'/><text y='75' font-size='60' text-anchor='middle' x='50'>🤖</text></svg>",
+      "sizes": "100x100",
+      "type": "image/svg+xml"
+    }
+  ]
+}
